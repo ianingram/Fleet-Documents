@@ -134,7 +134,9 @@
   }
 
   fetch(INDEX_URL, { cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    /* 404 = the index has not been written yet: stitch-episode.js creates it with the first edition.
+       That is "nothing has aired", not "unreachable". */
+    .then(function (r) { if (r.status === 404) return { episodes: [] }; if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (idx) { render((idx && idx.episodes) || []); })
     .catch(function () {
       /* honest empty state — the archive isn't reachable yet, and that's not
